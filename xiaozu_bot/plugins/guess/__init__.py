@@ -1,10 +1,13 @@
 import os
+import time
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
 # from nonebot.adapters.onebot.v11 import MessageSegment
 # from nonebot.adapters.onebot.v11 import GroupMessageEvent,MessageEvent
 # from nonebot.adapters.onebot.v11 import Message, PrivateMessageEvent
 from nonebot.adapters.discord import MessageEvent, Bot, MessageEvent, MessageSegment, Message, GuildMessageCreateEvent
+from nonebot.adapters.discord.exception import NetworkError
+
 from nonebot.adapters.minecraft import BaseChatEvent
 
 from typing import Union
@@ -22,7 +25,9 @@ import redis
 from .config import Config
 from .data import maps
 
-# msg = require("zhua_api").msg_api()
+from utils import *
+
+msg = require("zhua_api").msg_api()
 # berry_manager = require("zhua_api").berry_manager
 
 random.seed()
@@ -280,6 +285,3 @@ async def _(event: MessageEvent):
     # await msg.send_private(3251605531,str(id) + str(answer))
     await guess_cheat.finish()
     
-def loadFile(file:str):
-    with open(file,'rb') as f:
-        return f.read()

@@ -1,13 +1,18 @@
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
-from nonebot.adapters.onebot.v11 import MessageSegment
-from nonebot.adapters.onebot.v11 import GroupMessageEvent,MessageEvent
-from nonebot.adapters.onebot.v11 import Message, PrivateMessageEvent
+# from nonebot.adapters.onebot.v11 import MessageSegment
+# from nonebot.adapters.onebot.v11 import GroupMessageEvent,MessageEvent
+# from nonebot.adapters.onebot.v11 import Message, PrivateMessageEvent
+from nonebot.adapters.discord import MessageEvent, Bot, MessageEvent, MessageSegment, Message, GuildMessageCreateEvent
+from nonebot.adapters.discord.exception import NetworkError
+from nonebot.adapters.minecraft import BaseChatEvent
 from typing import Union
 from nonebot import on_command, require
 from pathlib import Path
 from nonebot.permission import SUPERUSER
 import random, redis
+
+import utils
 
 from .config import Config
 
@@ -92,11 +97,11 @@ config = get_plugin_config(Config)
 
 zhua = on_command("zhua")
 zhua_test = on_command("zhua_test",permission=SUPERUSER)
-berry_manager = require("zhua_api").berry_manager
+# berry_manager = require("zhua_api").berry_manager
 
 @zhua.handle()
-async def handle_function(event: Union[GroupMessageEvent,PrivateMessageEvent]):
-    id = event.user_id
+async def _(event: Union[MessageEvent,BaseChatEvent]):
+    id = event.get_user_id()
     if r.get(f"zhua_cd_{id}") == "waiting":
         t = r.ttl(f"zhua_cd_{id}")
         await zhua.finish(f"别抓啦，{t}秒后再来吧",at_sender = True)
@@ -111,17 +116,15 @@ async def handle_function(event: Union[GroupMessageEvent,PrivateMessageEvent]):
     elif (ra < 0.2): b = 20
     elif (ra < 0.5): b = 10
     else: b = 5
-    if False and isinstance(event,GroupMessageEvent) and berry_manager.is_berrygroup(event):
-        berry_manager.addCoins(event.user_id,b)
-        await zhua.send(MessageSegment.text(f"恭喜你抓到一个小卒！\n") + MessageSegment.image(image_path) + MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你获得了{b}蓝莓"),at_sender = True)
-        r.set(f"zhua_cd_{id}","waiting",ex=1800)
-    else:
-        await zhua.send(MessageSegment.text(f"恭喜你抓到一个小卒！\n") + MessageSegment.image(image_path) + MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你并没有获得{b}蓝莓"),at_sender = True)
-        r.set(f"zhua_cd_{id}","waiting",ex=600)
+    await zhua.send(Message()
+                    .append(MessageSegment.text(f"恭喜你抓到一个小卒！\n"))
+                    .append(MessageSegment.attachment("zhua.png",None,utils.loadFile(image_path.as_posix())))
+                    .append(MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你并没有获得{b}蓝莓")),at_sender = True)
+    r.set(f"zhua_cd_{id}","waiting",ex=600)
     await zhua.finish()
 
 @zhua_test.handle()
-async def handle_function(event: MessageEvent):
+async def _(event: MessageEvent):
     file_names = []
     folder_path = Path("xiaozu_bot/plugins/zhua/data/")
     file_names = [f.name for f in folder_path.iterdir() if f.is_file()]

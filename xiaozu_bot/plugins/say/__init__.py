@@ -1,8 +1,8 @@
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
-from nonebot.adapters.onebot.v11 import MessageSegment
-from nonebot.adapters.onebot.v11 import PrivateMessageEvent
-from nonebot.adapters.onebot.v11 import Message, GroupMessageEvent
+# from nonebot.adapters.onebot.v11 import MessageSegment
+# from nonebot.adapters.onebot.v11 import PrivateMessageEvent
+# from nonebot.adapters.onebot.v11 import Message, GroupMessageEvent
 from nonebot.params import CommandArg
 from nonebot import on_command
 from nonebot.rule import Rule

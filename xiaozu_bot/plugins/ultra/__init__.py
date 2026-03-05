@@ -1,6 +1,8 @@
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
-from nonebot.adapters.onebot.v11 import GroupMessageEvent
+# from nonebot.adapters.onebot.v11 import GroupMessageEvent
+from nonebot.adapters.discord import MessageEvent, Bot, MessageEvent, MessageSegment, Message, GuildMessageCreateEvent
+from nonebot.adapters.discord.exception import NetworkError
 from nonebot import on_command,on_endswith
 from nonebot.adapters import Message
 from nonebot.rule import Rule
@@ -10,7 +12,7 @@ import random
 
 from .config import Config
 msg = require("zhua_api").msg_api()
-bot = require("zhua_api").berry_manager.rule_bot
+# bot = require("zhua_api").berry_manager.rule_bot
 
 __plugin_meta__ = PluginMetadata(
     name="ultra",

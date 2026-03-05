@@ -142,3 +142,5 @@ dmypy.json
 
 xiaozu_bot/plugins/guess/pictures/
 xiaozu_bot/plugins/say/audios/831867557.wav
+.env.prod
+.env.dev

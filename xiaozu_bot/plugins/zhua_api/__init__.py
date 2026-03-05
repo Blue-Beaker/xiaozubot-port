@@ -14,7 +14,7 @@ import redis
 import json
 
 from .config import Config
-r = redis.Redis(host='localhost', port=6379, decode_responses=True)  
+# r = redis.Redis(host='localhost', port=6379, decode_responses=True)  
 
 __plugin_meta__ = PluginMetadata(
     name="zhua_api",
