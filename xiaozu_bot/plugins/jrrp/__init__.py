@@ -1,6 +1,6 @@
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
-from nonebot.adapters.onebot.v11 import GroupMessageEvent
+# from nonebot.adapters.onebot.v11 import GroupMessageEvent
 from nonebot import on_command, require
 import datetime
 import random
@@ -17,7 +17,7 @@ __plugin_meta__ = PluginMetadata(
 
 random.seed()
 r = redis.Redis(host='localhost', port=6379, decode_responses=True)
-berry_manager = require("zhua_api").berry_manager
+# berry_manager = require("zhua_api").berry_manager
 
 config = get_plugin_config(Config)
 

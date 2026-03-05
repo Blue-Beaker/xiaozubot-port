@@ -1,5 +1,7 @@
 # xiaozu-bot
 
+Port of yeshengxiaozu's [xiaozu-bot](https://github.com/yeshengxiaozu/xiaozu-bot).
+
 ## How to start
 
 1. generate project using `nb create` .
