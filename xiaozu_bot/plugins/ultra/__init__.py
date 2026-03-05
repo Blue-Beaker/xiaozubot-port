@@ -37,7 +37,7 @@ async def _(event: Event, arg: Message = CommandArg()):
         await ultra.send("输入参数过长!")
         # await msg.emoji_like(event.message_id,"424")
         await ultra.finish()
-    args = str(arg).lower().split()
+    args = str(arg).split()
     if len(args) == 0:
         await ultra.send("不要再Ultra了！Ultra是加拿大人研发的新型鸦片！加拿大人往你的电脑里安装大炮，当你Ultra时大炮就会被引燃，真是细思极恐！加拿大研发的机器人会自动生成Ultra图，不费任何人力就能让你的孩子上瘾！现在的孩子竟然打蔚蓝的Ultra图，可见加拿大人已经嘟害了青少年的心灵，你的孩子已经失去了炼金能力！Ultra图多有暴力元素，引导蔚批走向暴力，残害家人和朋友，让你的孩子有自残倾向！其实这些都是加拿大人的诡计！坚决抵制Ultra图，坚决抵制文化入侵！如果你认同我的看法，请转发出去，转告你的亲友，不要再Ultra了。抵制Ultra！！！")
         await ultra.finish()
@@ -72,7 +72,7 @@ async def _(event: Event, arg: Message = CommandArg()):
     if len(str(arg)) > 100:
         # await msg.emoji_like(event.message_id,"424")
         await jwz.finish()
-    args = str(arg).lower().split()
+    args = str(arg).split()
     if len(args) == 0:
         await jwz.finish("请输入一个参数！")
     t=str(random.randint(1,20))+random.choice(["年","个月","天","小时","分钟","秒"])
