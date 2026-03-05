@@ -1,6 +1,6 @@
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
-# from nonebot.adapters.onebot.v11 import GroupMessageEvent
+from nonebot.adapters import Event
 from nonebot import on_command, require
 import datetime
 import random
@@ -24,8 +24,8 @@ config = get_plugin_config(Config)
 jrrp = on_command("jrrp")
 
 @jrrp.handle()
-async def handle_function(event: GroupMessageEvent):
-    id = event.user_id
+async def handle_function(event: Event):
+    id = event.get_user_id()
     if (r.get(f"jrrp_{id}")!=None and r.get(f"jrrp_{id}")!="True"):
         rp = int(r.get(f"jrrp_{id}"))
         await jrrp.finish(f"你的今日人品是{rp}！（你不是已经知道了吗）",at_sender = True)
@@ -48,8 +48,8 @@ async def handle_function(event: GroupMessageEvent):
     d = datetime.datetime.now()
     delta = (23-d.hour)*3600 + (59-d.minute)*60 + (59-d.second)
     r.set(f"jrrp_{id}",f"{rp}",ex=delta)
-    if False and isinstance(event,GroupMessageEvent) and berry_manager.is_berrygroup(event):
-        berry_manager.addCoins(event.user_id,rp)
-        await jrrp.finish(f"你的今日人品是……{rp}！" + append + f"\n你获得了{rp}蓝莓",at_sender = True)
-    else:
-        await jrrp.finish(f"你的今日人品是……{rp}！")
+    # if False and isinstance(event,GroupMessageEvent) and berry_manager.is_berrygroup(event):
+    #     berry_manager.addCoins(event.user_id,rp)
+    #     await jrrp.finish(f"你的今日人品是……{rp}！" + append + f"\n你获得了{rp}蓝莓",at_sender = True)
+    # else:
+    await jrrp.finish(f"你的今日人品是……{rp}！")
