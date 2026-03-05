@@ -46,7 +46,7 @@ __plugin_meta__ = PluginMetadata(
 #                     }
 #         }]}
 
-config = get_plugin_config(Config)
+plugin_config = get_plugin_config(Config)
 
 say = on_command("say")
 say_on = on_command("say_on",permission=SUPERUSER)
@@ -73,7 +73,7 @@ async def _(event: MessageEvent, arg: Message = CommandArg()):
     if len(text) > 1000:
         await msg.emoji_like(event.message_id,"424")
         await say.finish("请善待小小卒！")
-    res = requests.get("http://192.168.31.206:23456/voice/gpt-sovits?id=0&preset=default2&text="+text)
+    res = requests.get(plugin_config.SAY_REQUEST_URL.replace("{$text}",text))
     if res.status_code != 200:
         await say.finish()
         

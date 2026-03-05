@@ -2,4 +2,4 @@ from pydantic import BaseModel
 
 
 class Config(BaseModel):
-    """Plugin Config Here"""
+    SAY_REQUEST_URL:str="http://192.168.31.206:23456/voice/gpt-sovits?id=0&preset=default2&text={$text}"
