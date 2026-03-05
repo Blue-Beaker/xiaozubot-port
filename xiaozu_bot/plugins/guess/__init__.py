@@ -7,6 +7,7 @@ from nonebot.plugin import PluginMetadata
 # from nonebot.adapters.onebot.v11 import Message, PrivateMessageEvent
 from nonebot.adapters.discord import MessageEvent, Bot, MessageEvent, MessageSegment, Message, GuildMessageCreateEvent
 from nonebot.adapters.discord.exception import NetworkError
+from nonebot.adapters import Event
 
 from nonebot.adapters.minecraft import BaseChatEvent
 
@@ -70,11 +71,13 @@ def formalize(str: str) -> str:
         str = str.replace(s,"")
     return str
 
-def getid(event: MessageEvent) -> str:
-    if isinstance(event,MessageEvent) or False:
-        return str(event.user_id)
+def getid(event: Event) -> str:
+    if isinstance(event,GuildMessageCreateEvent) or False:
+        return "dc"+str(event.guild_id)
+    elif isinstance(event,BaseChatEvent):
+        return "mc"+str(event.server_name)
     else:
-        return "g" + str(event.group_id)
+        return "u" + str(event.get_user_id())
 
 def get_variance(image) -> tuple[float,float,float]:
     pixels = image.getdata()
@@ -104,7 +107,9 @@ def isnonsense(image) -> bool:
     r,g,b = get_variance(image)
     return r+g+b<300
 
+
 async def canStart(matcher: Matcher, event: MessageEvent):
+    
     id = getid(event)
     # if isinstance(event,GroupMessageEvent) and berry_manager.is_berrygroup(event) and berry_manager.isforbid(event.user_id):
     #     await msg.emoji_like(event.message_id,"128074")
