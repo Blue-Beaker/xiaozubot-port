@@ -209,11 +209,11 @@ async def _(event: MessageEvent, arg: Message = CommandArg()):
     if answer == None or answer == "NOTHING":
         # await msg.emoji_like(event.message_id,"10068")
         await guess.finish()
-    r.set("guess_total_tries",int(r.get("guess_total_tries"))+1)
+    r.set("guess_total_tries",int(r.get("guess_total_tries") or 0)+1)
     if input in aliases[answer]: input = answer
     if input != answer:
         # await msg.emoji_like(event.message_id,"424")
-        if random.randint(1,10) <= 1:
+        if random.randint(1,10) <= 100:
             cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/f"{id}.png"
             await guess.finish(Message().append(MessageSegment.text("你的猜测是错误的！你的题目是")).append(MessageSegment.attachment("guess.png",None,loadFile(cropped_path.as_posix()))), at_sender = True)
         await guess.finish()
@@ -240,7 +240,7 @@ async def _(event: MessageEvent, arg: Message = CommandArg()):
     #         append = "本次奖励2蓝莓"
     # else:
     #     append = ""
-    r.set("guess_total_right",int(r.get("guess_total_right"))+1)
+    r.set("guess_total_right",int(r.get("guess_total_right") or 0)+1)
     await guess.finish(Message().append(MessageSegment.text(f"你猜对了！答案是：{answer}。")).append(MessageSegment.attachment("guess.png",None,loadFile(cropped_path.as_posix()))), at_sender = True)
 
 @guess_count.handle()
