@@ -3,6 +3,7 @@ from nonebot.plugin import PluginMetadata
 # from nonebot.adapters.onebot.v11 import MessageSegment
 # from nonebot.adapters.onebot.v11 import PrivateMessageEvent
 # from nonebot.adapters.onebot.v11 import Message, GroupMessageEvent
+from nonebot.adapters.discord import MessageEvent, Bot, MessageEvent, MessageSegment, Message, GuildMessageCreateEvent
 from nonebot.params import CommandArg
 from nonebot import on_command
 from nonebot.rule import Rule
@@ -24,25 +25,25 @@ __plugin_meta__ = PluginMetadata(
     config=Config,
 )
 
-def json_group_audio(group_id: int, path: str) -> set:
-    return {
-        'group_id': group_id,
-        'message': [{
-            'type': 'record',
-            'data': {
-                'file': path
-                    }
-        }]}
+# def json_group_audio(group_id: int, path: str) -> set:
+#     return {
+#         'group_id': group_id,
+#         'message': [{
+#             'type': 'record',
+#             'data': {
+#                 'file': path
+#                     }
+#         }]}
 
-def json_private_audio(user_id: int, path: str) -> set:
-    return {
-        'user_id': user_id,
-        'message': [{
-            'type': 'record',
-            'data': {
-                'file': path
-                    }
-        }]}
+# def json_private_audio(user_id: int, path: str) -> set:
+#     return {
+#         'user_id': user_id,
+#         'message': [{
+#             'type': 'record',
+#             'data': {
+#                 'file': path
+#                     }
+#         }]}
 
 config = get_plugin_config(Config)
 
@@ -54,7 +55,7 @@ class Cansay:
     sayenable = False
 
 @say.handle()
-async def handle_function(event: Union[GroupMessageEvent,PrivateMessageEvent], arg: Message = CommandArg()):
+async def _(event: MessageEvent, arg: Message = CommandArg()):
     if not Cansay.sayenable:
         await say.finish("say功能目前不开放哦QAQ")
     text = str(arg)
@@ -63,24 +64,36 @@ async def handle_function(event: Union[GroupMessageEvent,PrivateMessageEvent], a
     if len(text) > 1000:
         await msg.emoji_like(event.message_id,"424")
         await say.finish("请善待小小卒！")
-    res = requests.get("http://127.0.0.1:23456/voice/gpt-sovits?id=1&preset=default&text="+text)
+    res = requests.get("http://192.168.31.206:23456/voice/gpt-sovits?id=0&preset=default2&text="+text)
     if res.status_code != 200:
-        await say.finish()   
-    b6 = base64.b64encode(res.content)
-    b6 = "base64://" + b6.decode('utf-8')
-    if isinstance(event,GroupMessageEvent):
-        requests.post('http://localhost:3000/send_group_msg', json = json_group_audio(event.group_id,b6))
+        await say.finish()
+        
+    content_disposition = res.headers.get('Content-Disposition')
+
+    if content_disposition:
+        # 解析文件名
+        file_name = content_disposition.split('filename=')[1]
+        file_name = file_name.strip('\'"')
     else:
-        requests.post('http://localhost:3000/send_private_msg', json = json_private_audio(event.user_id,b6))
-    os.remove(path)
+        file_name = "say.wav"
+        
+    await say.send(Message().append(MessageSegment.attachment(file_name,None,res.content)))
+    # b6 = base64.b64encode(res.content)
+    # b6 = "base64://" + b6.decode('utf-8')
+    
+    # if isinstance(event,GroupMessageEvent):
+    #     requests.post('http://localhost:3000/send_group_msg', json = json_group_audio(event.group_id,b6))
+    # else:
+    #     requests.post('http://localhost:3000/send_private_msg', json = json_private_audio(event.user_id,b6))
+    # os.remove(path)
     await say.finish()
 
 @say_on.handle()
-async def handle_function():
+async def _():
     Cansay.sayenable = True
     await say_on.finish("say功能已启用！")
 
 @say_off.handle()
-async def handle_function():
+async def _():
     Cansay.sayenable = False
     await say_off.finish("say功能已关闭！")
