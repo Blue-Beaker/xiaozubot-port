@@ -20,9 +20,10 @@ helpb = on_command("helpb")
 async def handle_function():
     await help.finish(
 '''欢迎使用小小卒！命令以*开头
-用户群：1035708051可以在里面对bot功能提建议什么的
+你正在使用适用于Discord/Minecraft的移植版!
+原版小小卒用户群：1035708051可以在里面对bot功能提建议什么的 (新功能不一定同步移植过来)
 help：本命令！
-helpb：蓝莓相关功能说明
+helpb：蓝莓相关功能说明 (本移植版不支持!)
 小小卒对你回应按按钮：非法输入
 map：随机抽一张图（不影响蓝莓数）
 random：在你输入的选项中随机抽取一个

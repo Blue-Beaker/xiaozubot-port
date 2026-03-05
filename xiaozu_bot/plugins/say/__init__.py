@@ -10,6 +10,7 @@ from nonebot.rule import Rule
 from typing import Union
 from nonebot.permission import SUPERUSER
 from nonebot import require
+import redis
 import requests
 import base64
 from pathlib import Path
@@ -51,12 +52,20 @@ say = on_command("say")
 say_on = on_command("say_on",permission=SUPERUSER)
 say_off = on_command("say_off",permission=SUPERUSER)
 
-class Cansay:
-    sayenable = False
+r = redis.Redis(host='localhost', port=6379, decode_responses=True)  
 
+class Cansay:
+    @classmethod
+    def set_enabled(cls, enable:bool):
+        r.set(f"say_enabled",int(enable))
+    
+    @classmethod
+    def is_enabled(cls):
+        return bool(r.get("say_enabled"))
+    
 @say.handle()
 async def _(event: MessageEvent, arg: Message = CommandArg()):
-    if not Cansay.sayenable:
+    if not Cansay.is_enabled():
         await say.finish("say功能目前不开放哦QAQ")
     text = str(arg)
     if len(text) == 0:
@@ -90,10 +99,10 @@ async def _(event: MessageEvent, arg: Message = CommandArg()):
 
 @say_on.handle()
 async def _():
-    Cansay.sayenable = True
+    Cansay.set_enabled(True)
     await say_on.finish("say功能已启用！")
 
 @say_off.handle()
 async def _():
-    Cansay.sayenable = False
+    Cansay.set_enabled(False)
     await say_off.finish("say功能已关闭！")
