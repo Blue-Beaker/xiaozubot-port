@@ -7,3 +7,5 @@ nonebot2[websockets]==2.4.2
 psutil==7.0.0
 redis==7.2.1
 pillow==12.1.1
+numpy==2.4.2
+opencv-python==4.13.0.92
