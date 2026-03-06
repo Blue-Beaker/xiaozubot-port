@@ -27,6 +27,7 @@ from .config import Config
 from .data import maps
 
 from utils import *
+from urllib.parse import quote
 
 msg = require("zhua_api").msg_api()
 # berry_manager = require("zhua_api").berry_manager
@@ -204,7 +205,7 @@ async def _(event: MessageEvent):
     await guess.finish(Message().append(MessageSegment.text(f"你放弃了！答案是：{answer}。")).append(MessageSegment.attachment("guess.png",None,loadFile(cropped_path.as_posix()))), at_sender = True)
 
 @guess.handle()
-async def _(event: MessageEvent, arg: Message = CommandArg()):
+async def _(bot:Bot, event: MessageEvent, arg: Message = CommandArg()):
     id = getid(event)
     # if isinstance(event,GroupMessageEvent) and berry_manager.is_berrygroup(event) and berry_manager.isforbid(event.user_id):
     #     await msg.emoji_like(event.message_id,"128074")
@@ -218,9 +219,16 @@ async def _(event: MessageEvent, arg: Message = CommandArg()):
     if input in aliases[answer]: input = answer
     if input != answer:
         # await msg.emoji_like(event.message_id,"424")
-        if random.randint(1,10) <= 100:
+        # try:
+        #     await bot.create_reaction(channel_id=event.channel_id,message_id=event.message_id,emoji="㊗️")
+        # except Exception as e:
+        #     logger.error(e)
+        
+        if random.randint(1,10) <= 1:
             cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/f"{id}.png"
             await guess.finish(Message().append(MessageSegment.text("你的猜测是错误的！你的题目是")).append(MessageSegment.attachment("guess.png",None,loadFile(cropped_path.as_posix()))), at_sender = True)
+        else:
+            await guess.finish(Message().append(MessageSegment.text("你的猜测是错误的！")), at_sender = True)
         await guess.finish()
     r.hset("guess_answer", f"{id}", "NOTHING")
     image_path = Path(r.hget("guess_ori",f"{id}"))
