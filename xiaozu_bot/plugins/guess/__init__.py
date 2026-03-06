@@ -1,7 +1,6 @@
 import os
 import time
 import traceback
-import cv2
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
 # from nonebot.adapters.onebot.v11 import MessageSegment
@@ -20,6 +19,7 @@ from nonebot import require
 from nonebot import on_command
 from nonebot import logger
 from PIL import Image,ImageDraw
+import cv2
 from pathlib import Path
 from nonebot.permission import SUPERUSER
 import random
@@ -32,7 +32,7 @@ from .data import maps
 from utils import *
 from urllib.parse import quote
 
-
+USE_CV2=True
 
 msg = require("zhua_api").msg_api()
 # berry_manager = require("zhua_api").berry_manager
@@ -85,35 +85,35 @@ def getid(event: Event) -> str:
     else:
         return "u" + str(event.get_user_id())
 
-# def get_variance(image) -> tuple[float,float,float]:
-#     pixels = image.getdata()
-#     num_pixels = len(pixels)
-#     red_sum = red_square_sum = 0
-#     green_sum = green_square_sum = 0
-#     blue_sum = blue_square_sum = 0
-#     for p in pixels:
-#         red_sum = red_sum + p[0]
-#         red_square_sum = red_square_sum + p[0]**2
-#         green_sum = green_sum + p[1]
-#         green_square_sum = green_square_sum + p[1]**2
-#         blue_sum = blue_sum + p[2]
-#         blue_square_sum = blue_square_sum + p[2]**2
-#     expect_red = red_sum / num_pixels
-#     expect_red_square = red_square_sum / num_pixels
-#     expect_green = green_sum / num_pixels
-#     expect_green_square = green_square_sum / num_pixels
-#     expect_blue = blue_sum / num_pixels
-#     expect_blue_square = blue_square_sum / num_pixels
-#     red_variance = expect_red_square - expect_red ** 2
-#     green_variance = expect_green_square - expect_green ** 2
-#     blue_variance = expect_blue_square - expect_blue ** 2
-#     return (red_variance, green_variance, blue_variance)
+def get_variance(image) -> tuple[float,float,float]:
+    pixels = image.getdata()
+    num_pixels = len(pixels)
+    red_sum = red_square_sum = 0
+    green_sum = green_square_sum = 0
+    blue_sum = blue_square_sum = 0
+    for p in pixels:
+        red_sum = red_sum + p[0]
+        red_square_sum = red_square_sum + p[0]**2
+        green_sum = green_sum + p[1]
+        green_square_sum = green_square_sum + p[1]**2
+        blue_sum = blue_sum + p[2]
+        blue_square_sum = blue_square_sum + p[2]**2
+    expect_red = red_sum / num_pixels
+    expect_red_square = red_square_sum / num_pixels
+    expect_green = green_sum / num_pixels
+    expect_green_square = green_square_sum / num_pixels
+    expect_blue = blue_sum / num_pixels
+    expect_blue_square = blue_square_sum / num_pixels
+    red_variance = expect_red_square - expect_red ** 2
+    green_variance = expect_green_square - expect_green ** 2
+    blue_variance = expect_blue_square - expect_blue ** 2
+    return (red_variance, green_variance, blue_variance)
 
-# def isnonsense(image) -> bool:
-#     r,g,b = get_variance(image)
-#     return r+g+b<300
+def isnonsense(image) -> bool:
+    r,g,b = get_variance(image)
+    return r+g+b<300
 
-def get_variance(image:ndarray):
+def get_variance_cv2(image:ndarray):
     try:
         """
         计算图像每个通道的方差（总体方差）
@@ -130,13 +130,13 @@ def get_variance(image:ndarray):
         logger.error(traceback.format_exc())
         return (0,0,0)
 
-def isnonsense(image:ndarray):
+def isnonsense_cv2(image:ndarray):
     """
     判断图像是否为“无意义”图像（三个通道方差之和小于 300）
     :param image: OpenCV 读取的图像
     :return: bool
     """
-    r, g, b = get_variance(image)
+    r, g, b = get_variance_cv2(image)
     return r + g + b < 300
 
 
@@ -166,33 +166,40 @@ async def guessStart(crop_size: tuple[int,int], matcher: Matcher, event: Message
     image_path = folder_path / file_name
     answer = map["answer"]
     
-    # image = Image.open(image_path)
-    image = cv2.imread(image_path)
-    # width, height = image.size
-    assert image is not None
-    
-    # left = random.randint(0, width - crop_width)
-    # top = random.randint(0, height - crop_height)
-    # right = left + crop_width
-    # bottom = top + crop_height
-    # cropped_image = image[left:right,top:bottom]
-    
-    left, top, right, bottom, cropped_image = random_crop(crop_width, crop_height, image)
-    # cropped_image = image.crop((left, top, right, bottom))
-    for i in range(0,20):
-        left, top, right, bottom, cropped_image = random_crop(crop_width, crop_height, image)
-        # cropped_image = image.crop((left, top, right, bottom))
-        if (not isnonsense(cropped_image)): break
-        
     cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/f"{id}.png"
     if not os.path.exists("xiaozu_bot/plugins/guess/pictures"):
         os.makedirs("xiaozu_bot/plugins/guess/pictures")
-    cv2.imwrite(cropped_path,cropped_image)
-    # cropped_image.save(cropped_path)
+    
+    if USE_CV2:
+        image = cv2.imread(image_path)
+        assert image is not None
+        
+        left, top, right, bottom, cropped_image = random_crop(crop_width, crop_height, image)
+        for i in range(0,20):
+            left, top, right, bottom, cropped_image = random_crop(crop_width, crop_height, image)
+            if (not isnonsense_cv2(cropped_image)): break
+        cv2.imwrite(cropped_path,cropped_image)
+        
+    else: # Pillow (Original)
+        image = Image.open(image_path)
+        width, height = image.size
+        left = random.randint(0, width - crop_width)
+        top = random.randint(0, height - crop_height)
+        right = left + crop_width
+        bottom = top + crop_height
+        
+        cropped_image = image.crop((left, top, right, bottom))
+        for i in range(0,20):
+            cropped_image = image.crop((left, top, right, bottom))
+            if (not isnonsense(cropped_image)): break
+        cropped_image.save(cropped_path)
+    
+    
     r.set(f"guess_cooldown_{id}",answer,ex = 45)
     r.hset("guess_answer",f"{id}",answer)
     r.hset("guess_answer_position",f"{id}",str(left)+' '+str(top)+' '+str(right)+' '+str(bottom))
     r.hset("guess_ori",f"{id}",str(image_path))
+    
     #logger.success(str(id) + answer)
     await matcher.send(Message().append(MessageSegment.attachment("guess.png",None,loadFile(cropped_path.as_posix()))).append(MessageSegment.text(f"这个截图是出自哪张图呢？\n输入*guess 你的答案 以回答")),at_sender = True)
 
@@ -311,29 +318,34 @@ async def _(event: MessageEvent, arg: Message = CommandArg()):
         file_name = random.choice(file_names)
         image_path = folder_path / file_name
         
+        cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/"test.png"
+        
         try:
-        # image = Image.open(image_path)
-        # width, height = image.size
-        # left = random.randint(0, width - crop_width)
-        # top = random.randint(0, height - crop_height)
-        # right = left + crop_width
-        # bottom = top + crop_height
-        # cropped_image = image.crop((left, top, right, bottom))
             args = str(arg).split()
-            
-            
-            image = cv2.imread(image_path)
-            assert image is not None
-            
-            try:
-                left, top, right, bottom, cropped_image = random_crop(int(args[0]), int(args[0]), image)
-            except:
-                left, top, right, bottom, cropped_image = random_crop(crop_width, crop_height, image)
-            cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/"test.png"
-            
-            cv2.imwrite(cropped_path,cropped_image)
-            # cropped_image.save(cropped_path)
-            await guess_test.send(Message().append(MessageSegment.attachment("guess.png",None,loadFile(cropped_path.as_posix()))).append(MessageSegment.text(str(get_variance(cropped_image)))))
+            if USE_CV2:
+                image = cv2.imread(image_path)
+                assert image is not None
+                
+                try:
+                    left, top, right, bottom, cropped_image = random_crop(int(args[0]), int(args[0]), image)
+                except:
+                    left, top, right, bottom, cropped_image = random_crop(crop_width, crop_height, image)
+                    
+                
+                cv2.imwrite(cropped_path,cropped_image)
+                variance=get_variance_cv2(cropped_image)
+            else:
+                image = Image.open(image_path)
+                width, height = image.size
+                left = random.randint(0, width - crop_width)
+                top = random.randint(0, height - crop_height)
+                right = left + crop_width
+                bottom = top + crop_height
+                cropped_image = image.crop((left, top, right, bottom))
+                cropped_image.save(cropped_path)
+                variance=get_variance(cropped_image)
+                
+            await guess_test.send(Message().append(MessageSegment.attachment("guess.png",None,loadFile(cropped_path.as_posix()))).append(MessageSegment.text(str(variance))))
         except:
             logger.error(traceback.format_exc())
     await guess_test.finish()
@@ -345,7 +357,7 @@ async def _(event: MessageEvent):
     await guess_removecooldown.finish("已经移除你（或你所在群）的生成题目cd！")
 
 @guess_cheat.handle()
-async def _(event: MessageEvent):
+async def _(bot:Bot, event: MessageEvent):
     id = getid(event)
     answer = r.hget("guess_answer",f"{id}")
     # await msg.send_private(3251605531,str(id) + str(answer))
@@ -353,19 +365,19 @@ async def _(event: MessageEvent):
     
     
 def draw_rectangle_on_image(id:str, image_path:Path, pos:list[int]):
-    
-    image = cv2.imread(image_path)
-    
-    assert image is not None
-    
-    image = cv2.rectangle(image,(pos[0],pos[1]),(pos[2],pos[3]),(0,0,255),4)
-    cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/f"{id}.png"
-    cv2.imwrite(cropped_path,image)
-    
-    # image = Image.open(image_path)
-    # ImageDraw.Draw(image).rectangle([(pos[0],pos[1]),(pos[2],pos[3])],fill = None, outline = "red", width = 4)
-    # cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/f"{id}.png"
-    # image.save(cropped_path)
+    if USE_CV2:
+        image = cv2.imread(image_path)
+        
+        assert image is not None
+        
+        image = cv2.rectangle(image,(pos[0],pos[1]),(pos[2],pos[3]),(0,0,255),4)
+        cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/f"{id}.png"
+        cv2.imwrite(cropped_path,image)
+    else: # Pillow (Original)
+        image = Image.open(image_path)
+        ImageDraw.Draw(image).rectangle([(pos[0],pos[1]),(pos[2],pos[3])],fill = None, outline = "red", width = 4)
+        cropped_path = Path()/"xiaozu_bot"/"plugins"/"guess"/"pictures"/f"{id}.png"
+        image.save(cropped_path)
     return cropped_path
 
 def random_crop(crop_width, crop_height, image:ndarray):
