@@ -47,7 +47,7 @@ __plugin_meta__ = PluginMetadata(
 )
 
 plugin_config = get_plugin_config(Config)
-r = redis.Redis(host=plugin_config.REDIS_HOST, port=plugin_config.REDIS_PORT, decode_responses=True)
+r = redis.Redis(host=plugin_config.redis_host, port=plugin_config.redis_port, decode_responses=True)
 
 guess_test = on_command("guess_test",permission=SUPERUSER)
 guess_start = on_command("guess_start")
