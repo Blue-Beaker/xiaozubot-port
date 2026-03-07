@@ -7,6 +7,7 @@ from nonebot.adapters.discord import MessageEvent, Bot, MessageEvent, MessageSeg
 from nonebot.adapters.discord.exception import NetworkError
 from nonebot.adapters.minecraft import BaseChatEvent
 from typing import Union
+from nonebot.params import CommandArg
 from nonebot import on_command, require
 from pathlib import Path
 from nonebot.permission import SUPERUSER
@@ -119,7 +120,8 @@ async def _(event: Union[MessageEvent,BaseChatEvent]):
                     .append(MessageSegment.text(f"恭喜你抓到一个小卒！\n"))
                     .append(MessageSegment.attachment(image_path.name,None,utils.loadFile(image_path.as_posix())))
                     .append(MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你并没有获得{b}蓝莓")),at_sender = True)
-    r.set(f"zhua_cd_{id}","waiting",ex=600)
+    r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.ZHUA_COOLDOWN)
+    
     await zhua.finish()
 
 @zhua_test.handle()
@@ -129,3 +131,20 @@ async def _(event: MessageEvent):
     file_names = [f.name for f in folder_path.iterdir() if f.is_file()]
     await zhua_test.send(str([f"[\"{i}\"] = \"\"" for i in file_names]))
     await zhua_test.finish()
+
+zhua_remove_cooldown = on_command("zhua_rc",permission=SUPERUSER)
+@zhua_remove_cooldown.handle()
+async def _(bot: Bot, event: MessageEvent):
+    users = event.mentions
+    if not users:
+        users.append(await bot.get_user(user_id=event.user_id))
+        
+    cleared_users=[]
+    
+    for user in users:
+        id=user.id
+        if r.get(f"zhua_cd_{id}") == "waiting":
+            r.delete(f"zhua_cd_{id}")
+        cleared_users.append(user.username)
+            
+    await zhua_remove_cooldown.finish(f"已清除用户 {", ".join(cleared_users)} 当前的zhua冷却!",at_sender = True)
