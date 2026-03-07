@@ -47,12 +47,12 @@ __plugin_meta__ = PluginMetadata(
 #         }]}
 
 plugin_config = get_plugin_config(Config)
+r = redis.Redis(host=plugin_config.REDIS_HOST, port=plugin_config.REDIS_PORT, decode_responses=True)
 
 say = on_command("say")
 say_on = on_command("say_on",permission=SUPERUSER)
 say_off = on_command("say_off",permission=SUPERUSER)
 
-r = redis.Redis(host='localhost', port=6379, decode_responses=True)  
 
 class Cansay:
     @classmethod

@@ -16,10 +16,10 @@ __plugin_meta__ = PluginMetadata(
 )
 
 random.seed()
-r = redis.Redis(host='localhost', port=6379, decode_responses=True)
 # berry_manager = require("zhua_api").berry_manager
 
-config = get_plugin_config(Config)
+plugin_config = get_plugin_config(Config)
+r = redis.Redis(host=plugin_config.REDIS_HOST, port=plugin_config.REDIS_PORT, decode_responses=True)
 
 jrrp = on_command("jrrp")
 

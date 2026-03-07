@@ -39,14 +39,15 @@ msg = require("zhua_api").msg_api()
 
 random.seed()
 
-r = redis.Redis(host='localhost', port=6379, decode_responses=True)  
-
 __plugin_meta__ = PluginMetadata(
     name="guess",
     description="",
     usage="",
     config=Config,
 )
+
+plugin_config = get_plugin_config(Config)
+r = redis.Redis(host=plugin_config.REDIS_HOST, port=plugin_config.REDIS_PORT, decode_responses=True)
 
 guess_test = on_command("guess_test",permission=SUPERUSER)
 guess_start = on_command("guess_start")
@@ -146,9 +147,10 @@ async def canStart(matcher: Matcher, event: MessageEvent):
     # if isinstance(event,GroupMessageEvent) and berry_manager.is_berrygroup(event) and berry_manager.isforbid(event.user_id):
     #     await msg.emoji_like(event.message_id,"128074")
     #     await matcher.finish()
-    if r.ttl(f"guess_cooldown_{id}") > 0:
+    cd = r.ttl(f"guess_cooldown_{id}")
+    if cd > 0:
         # await msg.emoji_like(event.message_id,"424")
-        await matcher.finish()
+        await matcher.finish(f"你{cd}秒后才能再使用*guess哦")
     answer = r.hget("guess_answer",f"{id}")
     if answer != None and answer != "NOTHING":
         await matcher.finish(f"请先输入*guess_giveup结束目前的题目！", at_sender = True)

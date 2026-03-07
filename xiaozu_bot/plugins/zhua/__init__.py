@@ -23,7 +23,8 @@ __plugin_meta__ = PluginMetadata(
     config=Config,
 )
 
-r = redis.Redis(host='localhost', port=6379, decode_responses=True)  
+plugin_config = get_plugin_config(Config)
+r = redis.Redis(host=plugin_config.REDIS_HOST, port=plugin_config.REDIS_PORT, decode_responses=True)
 
 descriptions = {
     "mc卒.png" : "小卒穿越进了mc，这是她的样子",
@@ -93,8 +94,6 @@ descriptions = {
     "刺头卒.jpg" : "事实证明刺头人身还是太反人类了",
 }
 
-config = get_plugin_config(Config)
-
 zhua = on_command("zhua")
 zhua_test = on_command("zhua_test",permission=SUPERUSER)
 # berry_manager = require("zhua_api").berry_manager
@@ -118,7 +117,7 @@ async def _(event: Union[MessageEvent,BaseChatEvent]):
     else: b = 5
     await zhua.send(Message()
                     .append(MessageSegment.text(f"恭喜你抓到一个小卒！\n"))
-                    .append(MessageSegment.attachment("zhua.png",None,utils.loadFile(image_path.as_posix())))
+                    .append(MessageSegment.attachment(image_path.name,None,utils.loadFile(image_path.as_posix())))
                     .append(MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你并没有获得{b}蓝莓")),at_sender = True)
     r.set(f"zhua_cd_{id}","waiting",ex=600)
     await zhua.finish()
