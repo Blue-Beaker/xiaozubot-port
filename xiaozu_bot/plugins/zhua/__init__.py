@@ -25,7 +25,7 @@ __plugin_meta__ = PluginMetadata(
 )
 
 plugin_config = get_plugin_config(Config)
-r = redis.Redis(host=plugin_config.REDIS_HOST, port=plugin_config.REDIS_PORT, decode_responses=True)
+r = redis.Redis(host=plugin_config.redis_host, port=plugin_config.redis_port, decode_responses=True)
 
 descriptions = {
     "mc卒.png" : "小卒穿越进了mc，这是她的样子",
@@ -120,7 +120,7 @@ async def _(event: Union[MessageEvent,BaseChatEvent]):
                     .append(MessageSegment.text(f"恭喜你抓到一个小卒！\n"))
                     .append(MessageSegment.attachment(image_path.name,None,utils.loadFile(image_path.as_posix())))
                     .append(MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你并没有获得{b}蓝莓")),at_sender = True)
-    r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.ZHUA_COOLDOWN)
+    r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.zhua_cooldown)
     
     await zhua.finish()
 

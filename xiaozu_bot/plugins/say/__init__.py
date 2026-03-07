@@ -5,11 +5,11 @@ from nonebot.plugin import PluginMetadata
 # from nonebot.adapters.onebot.v11 import Message, GroupMessageEvent
 from nonebot.adapters.discord import MessageEvent, Bot, MessageEvent, MessageSegment, Message, GuildMessageCreateEvent
 from nonebot.params import CommandArg
-from nonebot import on_command
+from nonebot import on_command,logger
 from nonebot.rule import Rule
 from typing import Union
 from nonebot.permission import SUPERUSER
-from nonebot import require
+from nonebot import require,get_driver
 import redis
 import requests
 import base64
@@ -47,7 +47,10 @@ __plugin_meta__ = PluginMetadata(
 #         }]}
 
 plugin_config = get_plugin_config(Config)
-r = redis.Redis(host=plugin_config.REDIS_HOST, port=plugin_config.REDIS_PORT, decode_responses=True)
+r = redis.Redis(host=plugin_config.redis_host, port=plugin_config.redis_port, decode_responses=True)
+
+# logger.info(get_driver().config)
+# logger.info(plugin_config.__dict__)
 
 say = on_command("say")
 say_on = on_command("say_on",permission=SUPERUSER)
@@ -73,7 +76,7 @@ async def _(event: MessageEvent, arg: Message = CommandArg()):
     if len(text) > 1000:
         await msg.emoji_like(event.message_id,"424")
         await say.finish("请善待小小卒！")
-    res = requests.get(plugin_config.SAY_REQUEST_URL.replace("{$text}",text))
+    res = requests.get(plugin_config.say_request_url.replace("{$text}",text))
     if res.status_code != 200:
         await say.finish()
         
