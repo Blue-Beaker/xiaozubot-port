@@ -1,6 +1,6 @@
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
-from nonebot import on_command,on_fullmatch
+from nonebot import on_command,on_fullmatch,logger,get_driver
 # from nonebot.adapters.onebot.v11 import GroupMessageEvent
 # from nonebot.adapters.onebot.v11 import Message, PrivateMessageEvent,MessageEvent
 from nonebot.params import CommandArg
@@ -22,6 +22,9 @@ __plugin_meta__ = PluginMetadata(
     usage="",
     config=Config,
 )
+
+
+logger.info(get_driver().config)
 
 config = get_plugin_config(Config)
 buy = on_command("buy")

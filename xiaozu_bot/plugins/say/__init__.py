@@ -49,9 +49,6 @@ __plugin_meta__ = PluginMetadata(
 plugin_config = get_plugin_config(Config)
 r = redis.Redis(host=plugin_config.redis_host, port=plugin_config.redis_port, decode_responses=True)
 
-# logger.info(get_driver().config)
-# logger.info(plugin_config.__dict__)
-
 say = on_command("say")
 say_on = on_command("say_on",permission=SUPERUSER)
 say_off = on_command("say_off",permission=SUPERUSER)
