@@ -1,0 +1,29 @@
+{
+    // 使用 IntelliSense 了解相关属性。 
+    // 悬停以查看现有属性的描述。
+    // 欲了解更多信息，请访问: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "nb run test",
+            "type": "debugpy",
+            "request": "launch",
+            "env": {"ENVIRONMENT":"test",
+            "PYDEVD_DISABLE_FILE_VALIDATION":"1"},
+            "python": "/home/bekr/.local/share/pipx/venvs/nb-cli/bin/python",
+            "pythonArgs": ["-Xfrozen_modules=off"],
+            "program": "/home/bekr/.local/bin/nb",
+            "args": ["run"]
+        },
+        {
+            "name": "nb run",
+            "type": "debugpy",
+            "request": "launch",
+            "env": {"PYDEVD_DISABLE_FILE_VALIDATION":"1"},
+            "python": "/home/bekr/.local/share/pipx/venvs/nb-cli/bin/python",
+            "pythonArgs": ["-Xfrozen_modules=off"],
+            "program": "/home/bekr/.local/bin/nb",
+            "args": ["run"]
+        }
+    ]
+}

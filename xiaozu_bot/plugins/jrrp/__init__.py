@@ -1,7 +1,7 @@
 from nonebot import get_plugin_config
 from nonebot.plugin import PluginMetadata
 from nonebot.adapters import Event
-from nonebot import on_command, require
+from nonebot import on_command, require,logger
 import datetime
 import random
 import redis
@@ -19,6 +19,9 @@ random.seed()
 # berry_manager = require("zhua_api").berry_manager
 
 plugin_config = get_plugin_config(Config)
+
+logger.info(plugin_config.__dict__)
+
 r = redis.Redis(host=plugin_config.REDIS_HOST, port=plugin_config.REDIS_PORT, decode_responses=True)
 
 jrrp = on_command("jrrp")
