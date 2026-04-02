@@ -6,6 +6,13 @@ from nonebot.plugin import PluginMetadata
 from nonebot.adapters.discord import MessageEvent, Bot, MessageEvent, MessageSegment, Message, GuildMessageCreateEvent
 from nonebot.adapters.discord.exception import NetworkError
 from nonebot.adapters.minecraft import BaseChatEvent
+from nonebot.adapters.minecraft import MessageSegment as MCMessageSegment
+from nonebot.adapters.minecraft.models import HoverEvent as MCHoverEvent
+
+from nonebot.internal.adapter import Bot as InternalBot
+from nonebot.internal.adapter import Event as BaseEvent
+from nonebot.internal.adapter import Message as BaseMessage
+
 from typing import Union
 from nonebot.params import CommandArg
 from nonebot import on_command, require
@@ -14,6 +21,7 @@ from nonebot.permission import SUPERUSER
 import random, redis
 
 import utils
+import mc_util
 
 from .config import Config
 
@@ -97,6 +105,7 @@ descriptions = {
 
 zhua = on_command("zhua")
 zhua_test = on_command("zhua_test",permission=SUPERUSER)
+
 # berry_manager = require("zhua_api").berry_manager
 
 @zhua.handle()
@@ -106,7 +115,10 @@ async def _(event: Union[MessageEvent,BaseChatEvent]):
         t = r.ttl(f"zhua_cd_{id}")
         await zhua.finish(f"别抓啦，{t}秒后再来吧",at_sender = True)
     folder_path = Path("xiaozu_bot/plugins/zhua/data/")
+    
     file_name = random.choice(list(descriptions.keys()))
+    while not (folder_path / file_name).exists():
+        file_name = random.choice(list(descriptions.keys()))
     name = file_name.split('.')[0]
     image_path = folder_path / file_name
     ra = random.random()
@@ -116,12 +128,21 @@ async def _(event: Union[MessageEvent,BaseChatEvent]):
     elif (ra < 0.2): b = 20
     elif (ra < 0.5): b = 10
     else: b = 5
-    await zhua.send(Message()
-                    .append(MessageSegment.text(f"恭喜你抓到一个小卒！\n"))
-                    .append(MessageSegment.attachment(image_path.name,None,utils.loadFile(image_path.as_posix())))
-                    .append(MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你并没有获得{b}蓝莓")),at_sender = True)
-    r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.zhua_cooldown)
     
+    if isinstance(event, MessageEvent):
+        await zhua.send(Message()
+                        .append(MessageSegment.text(f"恭喜你抓到一个小卒！\n"))
+                        .append(MessageSegment.attachment(image_path.name,None,utils.loadFile(image_path.as_posix())))
+                        .append(MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你并没有获得{b}蓝莓")),at_sender = True)
+        r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.zhua_cooldown)
+        
+    elif isinstance(event, BaseChatEvent):
+        message=MCMessageSegment.text("恭喜你抓到一个小卒! (悬停查看) "+f"\n{name} {descriptions[file_name]}\n你并没有获得{b}蓝莓",hover_event=MCHoverEvent(action="show_text",contents=mc_util.image_to_mc_text(image_path)))
+        # Support older versions of Minecraft that don't have the "contents" field in hover events
+        message.data["hoverEvent"]["value"]=message.data["hoverEvent"]["contents"]
+        await zhua.send(message,at_sender = True)
+        
+        r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.zhua_cooldown)
     await zhua.finish()
 
 @zhua_test.handle()
@@ -134,17 +155,29 @@ async def _(event: MessageEvent):
 
 zhua_remove_cooldown = on_command("zhua_rc",permission=SUPERUSER)
 @zhua_remove_cooldown.handle()
-async def _(bot: Bot, event: MessageEvent):
-    users = event.mentions
-    if not users:
-        users.append(await bot.get_user(user_id=event.user_id))
-        
+async def _(bot: InternalBot, event: BaseEvent, arg: BaseMessage = CommandArg()):
+    
     cleared_users=[]
     
-    for user in users:
-        id=user.id
-        if r.get(f"zhua_cd_{id}") == "waiting":
-            r.delete(f"zhua_cd_{id}")
-        cleared_users.append(user.username)
+    if isinstance(event, MessageEvent):
+        users = event.mentions
+        if not users:
+            users.append(await bot.get_user(user_id=event.user_id))
+            
+        for user in users:
+            id=user.id
+            if r.get(f"zhua_cd_{id}") == "waiting":
+                r.delete(f"zhua_cd_{id}")
+            cleared_users.append(user.username)
+            
+    else:
+        users = [event.get_user_id()] if not arg else arg.extract_plain_text().split()
+    
+        for user in users:
+            id=user
+            if r.get(f"zhua_cd_{id}") == "waiting":
+                r.delete(f"zhua_cd_{id}")
+            cleared_users.append(user)
+    
             
     await zhua_remove_cooldown.finish(f"已清除用户 {", ".join(cleared_users)} 当前的zhua冷却!",at_sender = True)
