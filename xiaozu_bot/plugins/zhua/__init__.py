@@ -21,7 +21,6 @@ from nonebot.permission import SUPERUSER
 import random, redis
 
 import utils
-import mc_util
 
 from .config import Config
 
@@ -31,6 +30,14 @@ __plugin_meta__ = PluginMetadata(
     usage="",
     config=Config,
 )
+
+require("zhua_api")
+
+
+_embed_mc_image=require("zhua_mcutil").image_to_mc_text
+
+def embed_mc_image(text: str, image_path: str) -> MCMessageSegment:
+    return _embed_mc_image(text,image_path)
 
 plugin_config = get_plugin_config(Config)
 r = redis.Redis(host=plugin_config.redis_host, port=plugin_config.redis_port, decode_responses=True)
@@ -134,15 +141,13 @@ async def _(event: Union[MessageEvent,BaseChatEvent]):
                         .append(MessageSegment.text(f"恭喜你抓到一个小卒！\n"))
                         .append(MessageSegment.attachment(image_path.name,None,utils.loadFile(image_path.as_posix())))
                         .append(MessageSegment.text(f"\n{name}\n{descriptions[file_name]}\n\n你并没有获得{b}蓝莓")),at_sender = True)
-        r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.zhua_cooldown)
         
     elif isinstance(event, BaseChatEvent):
-        message=MCMessageSegment.text("恭喜你抓到一个小卒! (悬停查看) "+f"\n{name} {descriptions[file_name]}\n你并没有获得{b}蓝莓",hover_event=MCHoverEvent(action="show_text",contents=mc_util.image_to_mc_text(image_path)))
-        # Support older versions of Minecraft that don't have the "contents" field in hover events
-        message.data["hoverEvent"]["value"]=message.data["hoverEvent"]["contents"]
-        await zhua.send(message,at_sender = True)
         
-        r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.zhua_cooldown)
+        await zhua.send(embed_mc_image("恭喜你抓到一个小卒! (悬停查看) "+f"\n{name} {descriptions[file_name]}\n你并没有获得{b}蓝莓",image_path.as_posix()),at_sender = True)
+        
+    r.set(f"zhua_cd_{id}","waiting",ex=plugin_config.zhua_cooldown)
+        
     await zhua.finish()
 
 @zhua_test.handle()

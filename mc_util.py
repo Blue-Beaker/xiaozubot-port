@@ -36,7 +36,7 @@ def create_palette(rgb_colors):
     # 如果超过 256 种颜色（一般不会），截取前 768 个
     return palette[:768]
     
-def image_to_mc_text(image_path, max_width=128, max_height=22, char_ratio=5):
+def image_to_mc_text(image_path, max_width=100, max_height=22, char_ratio=5):
     # 读取图片
     image = Image.open(image_path)
     # 将图片转换为RGB模式
@@ -49,12 +49,14 @@ def image_to_mc_text(image_path, max_width=128, max_height=22, char_ratio=5):
     
     # char_ratio = 4 # 字符比例
     
-    ratio = image.width / image.height
+    ratio = image.width*char_ratio / image.height
     
     if ratio > max_width / max_height:
         image = image.resize((max_width, int(height * max_width / width / char_ratio)))
     else:
         image = image.resize((int(width * char_ratio * max_height / height), max_height))
+        
+    print(f"Resized image to {image.size}")
     
     # 创建调色板图像
     palette_img = Image.new('P', (1, 1))
